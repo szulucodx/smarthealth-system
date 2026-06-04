@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Billing - SmartHealth{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Billing</h1>
+    <p class="page-subtitle">Generate bills and track payment status.</p>
+  </div>
+  <div class="page-meta">
+    <span>Total Revenue: <strong>{{ total_revenue|currency }}</strong></span>
+    <a href="#add-form" class="btn btn-primary">+ Generate Bill</a>
+  </div>
+</div>
+
+<section class="card" id="add-form">
+  <h2>Generate New Bill</h2>
+  <form method="post">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Patient *</label>
+        <select name="patient_id" required>
+          <option value="">-- Select Patient --</option>
+          {% for patient in patients %}
+          <option value="{{ patient.patient_id }}">{{ patient.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Linked Appointment (optional)</label>
+        <select name="appt_id">
+          <option value="">-- None --</option>
+          {% for appointment in appointments %}
+          <option value="{{ appointment.appt_id }}">#{{ appointment.appt_id }} - {{ appointment.full_name }} ({{ appointment.appt_date|format_date }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Bill Date *</label>
+        <input type="date" name="bill_date" required value="{{ now().strftime('%Y-%m-%d') if now is defined else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Total Amount (ZMW) *</label>
+        <input type="number" name="total_amount" required min="0" step="0.01" placeholder="e.g. 850.00">
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select name="payment_method">
+          <option>Cash</option>
+          <option>Card</option>
+          <option>Mobile Money</option>
+          <option>Insurance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Payment Date (if paid)</label>
+        <input type="date" name="payment_date">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success">Generate Bill</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>All Bills ({{ bills|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>Bill #</th><th>Patient</th><th>Appointment</th><th>Bill Date</th><th>Amount (ZMW)</th><th>Payment Method</th><th>Payment Date</th><th>PDF</th><th>Del</th>
+      </tr>
+      {% for item in bills %}
+      <tr>
+        <td><strong>BL-{{ '%04d'|format(item.bill_id) }}</strong></td>
+        <td>{{ item.patient_name }}</td>
+        <td class="muted-cell">{{ item.appt_ref or '—' }}</td>
+        <td>{{ item.bill_date|format_date }}</td>
+        <td class="currency">{{ item.total_amount|currency }}</td>
+        <td>{{ item.payment_method }}</td>
+        <td>{{ item.payment_date|format_date }}</td>
+        <td>
+          <a href="{{ url_for('bill_pdf', bill_id=item.bill_id) }}" class="btn btn-outline btn-sm">Download PDF</a>
+        </td>
+        <td>
+          <a href="{{ url_for('bills', delete=item.bill_id) }}" class="btn btn-danger btn-sm js-confirm" data-confirm="Delete this bill?">Delete</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty-cell">No bills available.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

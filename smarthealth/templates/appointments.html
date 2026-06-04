@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Appointments - SmartHealth{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Appointments</h1>
+    <p class="page-subtitle">Schedule visits and update appointment status.</p>
+  </div>
+  <a href="#add-form" class="btn btn-primary">+ Schedule Appointment</a>
+</div>
+
+<section class="card" id="add-form">
+  <h2>Schedule New Appointment</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="add">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Patient *</label>
+        <select name="patient_id" required>
+          <option value="">-- Select Patient --</option>
+          {% for patient in patients %}
+          <option value="{{ patient.patient_id }}">{{ patient.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Doctor *</label>
+        <select name="doctor_id" required>
+          <option value="">-- Select Doctor --</option>
+          {% for doctor in doctors %}
+          <option value="{{ doctor.doctor_id }}">{{ doctor.full_name }} ({{ doctor.specialization }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Appointment Date & Time *</label>
+        <input type="datetime-local" name="appt_date" required>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status">
+          <option>Scheduled</option>
+          <option>Completed</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+      <div class="form-group full-width">
+        <label>Reason for Visit</label>
+        <textarea name="reason" placeholder="Describe the reason for this appointment..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success">Schedule</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>All Appointments ({{ appointments|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>#</th><th>Patient</th><th>Doctor</th><th>Specialization</th><th>Date & Time</th><th>Reason</th><th>Status</th><th>Update</th><th>Del</th>
+      </tr>
+      {% for item in appointments %}
+      <tr>
+        <td>{{ item.appt_id }}</td>
+        <td><strong>{{ item.patient_name }}</strong></td>
+        <td>{{ item.doctor_name }}</td>
+        <td class="muted-cell">{{ item.specialization }}</td>
+        <td>{{ item.appt_date|format_datetime }}</td>
+        <td class="wide-cell">{{ item.reason or '—' }}</td>
+        <td><span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span></td>
+        <td>
+          <form method="post" class="inline-form">
+            <input type="hidden" name="action" value="status">
+            <input type="hidden" name="appt_id" value="{{ item.appt_id }}">
+            <select name="status" class="inline-select">
+              {% for state in ['Scheduled', 'Completed', 'Cancelled'] %}
+              <option {% if item.status == state %}selected{% endif %}>{{ state }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">Save</button>
+          </form>
+        </td>
+        <td>
+          <a href="{{ url_for('appointments', delete=item.appt_id) }}" class="btn btn-danger btn-sm js-confirm" data-confirm="Delete appointment?">Delete</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty-cell">No appointments available.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

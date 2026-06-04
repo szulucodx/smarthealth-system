@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Lab Results - SmartHealth{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Lab Results</h1>
+    <p class="page-subtitle">Record tests and review observations for each patient.</p>
+  </div>
+  <a href="#add-form" class="btn btn-primary">+ Record Lab Result</a>
+</div>
+
+<section class="card" id="add-form">
+  <h2>Record New Lab Result</h2>
+  <form method="post">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Patient *</label>
+        <select name="patient_id" required>
+          <option value="">-- Select Patient --</option>
+          {% for patient in patients %}
+          <option value="{{ patient.patient_id }}">{{ patient.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Linked Appointment (optional)</label>
+        <select name="appt_id">
+          <option value="">-- None --</option>
+          {% for appointment in appointments %}
+          <option value="{{ appointment.appt_id }}">#{{ appointment.appt_id }} - {{ appointment.full_name }} ({{ appointment.appt_date|format_date }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Test Name *</label>
+        <input type="text" name="test_name" required placeholder="e.g. Full Blood Count">
+      </div>
+      <div class="form-group">
+        <label>Test Date *</label>
+        <input type="date" name="test_date" required value="{{ now().strftime('%Y-%m-%d') if now is defined else '' }}">
+      </div>
+      <div class="form-group full-width">
+        <label>Results</label>
+        <textarea name="results" placeholder="Enter test results here..."></textarea>
+      </div>
+      <div class="form-group full-width">
+        <label>Remarks / Observations</label>
+        <textarea name="remarks" placeholder="Doctor's remarks or observations..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success">Save Lab Result</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>All Lab Results ({{ lab_results|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>#</th><th>Patient</th><th>Test Name</th><th>Test Date</th><th>Appointment</th><th>Results</th><th>Remarks</th><th>Del</th>
+      </tr>
+      {% for item in lab_results %}
+      <tr>
+        <td>{{ item.lab_id }}</td>
+        <td><strong>{{ item.patient_name }}</strong></td>
+        <td>{{ item.test_name }}</td>
+        <td>{{ item.test_date|format_date }}</td>
+        <td class="muted-cell">{{ item.appt_info or '—' }}</td>
+        <td class="wide-cell">{{ item.results or '—' }}</td>
+        <td class="wide-cell muted-cell">{{ item.remarks or '—' }}</td>
+        <td>
+          <a href="{{ url_for('lab_results', delete=item.lab_id) }}" class="btn btn-danger btn-sm js-confirm" data-confirm="Delete this lab result?">Delete</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty-cell">No lab results available.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% set page_bg_style = "background-image: linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.88)), url('" ~ url_for('static', filename='img/hero.jpg') ~ "'); background-size: cover; background-position: center center; background-repeat: no-repeat; background-attachment: fixed;" %}
+{% block title %}SmartHealth Dashboard{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">Overview of patients, doctors, appointments, lab work, and billing.</p>
+  </div>
+  <span class="page-date">{{ now().strftime('%A, %d %B %Y') if now is defined else '' }}</span>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-label">Patients</span><span class="stat-value">{{ counts.patient }}</span></div>
+  <div class="stat-card green"><span class="stat-label">Doctors</span><span class="stat-value">{{ counts.doctor }}</span></div>
+  <div class="stat-card orange"><span class="stat-label">Appointments</span><span class="stat-value">{{ counts.appointment }}</span></div>
+  <div class="stat-card"><span class="stat-label">Lab Results</span><span class="stat-value">{{ counts.lab_result }}</span></div>
+  <div class="stat-card red"><span class="stat-label">Bills</span><span class="stat-value">{{ counts.bill }}</span></div>
+  <div class="stat-card green"><span class="stat-label">Departments</span><span class="stat-value">{{ counts.department }}</span></div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent Appointments</h2>
+      <a href="{{ url_for('appointments') }}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr>
+        {% for item in upcoming %}
+        <tr>
+          <td>{{ item.patient }}</td>
+          <td>{{ item.doctor }}</td>
+          <td>{{ item.appt_date|format_datetime }}</td>
+          <td><span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-cell">No appointments yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent Bills</h2>
+      <a href="{{ url_for('bills') }}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Patient</th><th>Date</th><th>Amount</th><th>Method</th></tr>
+        {% for item in recent_bills %}
+        <tr>
+          <td>{{ item.full_name }}</td>
+          <td>{{ item.bill_date|format_date }}</td>
+          <td class="currency">{{ item.total_amount|currency }}</td>
+          <td>{{ item.payment_method }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-cell">No bills yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SmartHealth Hospital System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body class="{{ active_page if active_page is defined else '' }}" {% if page_bg_style is defined and page_bg_style %}style="{{ page_bg_style|safe }}"{% endif %}>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='img/doctor.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/doctor.svg') }}'" alt="SmartHealth" class="logo-icon">
+      <div>
+        <div class="logo-text">SmartHealth</div>
+        <div class="logo-sub">Private Hospital</div>
+      </div>
+    </div>
+    <nav class="main-nav">
+      {% for key, href, label in nav_items %}
+      <a href="{{ href }}" class="{% if active_page == key %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main class="page-content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <p>&copy; {{ current_year }} SmartHealth Private Hospital &mdash; Hospital Management System</p>
+</footer>
+</body>
+</html>
